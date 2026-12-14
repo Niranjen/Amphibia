@@ -1,1 +1,8 @@
+# Django long-term support release series.
 Django>=5.2,<5.3
+
+# PostgreSQL database driver for production.
+psycopg[binary]>=3.1.12,<4
+
+# Shared production cache for rate limiting.
+redis>=5,<7
