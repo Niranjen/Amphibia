@@ -386,3 +386,140 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 
 # HSTS preloading requires a deliberate deployment decision.
 SECURE_HSTS_PRELOAD = False
+
+# ==========================================
+# Request size limitations
+# ==========================================
+
+# Limit non-file request data to 256 KiB.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 256 * 1024
+
+# Prevent requests containing excessive numbers of form fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
+
+
+# ==========================================
+# Cookie and browser security
+# ==========================================
+
+# Prevent JavaScript from reading session cookies.
+SESSION_COOKIE_HTTPONLY = True
+
+# Public forms use server-rendered CSRF tokens.
+CSRF_COOKIE_HTTPONLY = True
+
+# Restrict cross-site cookie transmission.
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
+# Require HTTPS for cookies outside local development.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+# Redirect production HTTP requests to HTTPS.
+SECURE_SSL_REDIRECT = not DEBUG
+
+# Prevent browsers from guessing response content types.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Avoid exposing internal URLs to external websites.
+SECURE_REFERRER_POLICY = "same-origin"
+
+# Prevent embedding Amphibia inside external frames.
+X_FRAME_OPTIONS = "DENY"
+
+
+# Database and cache configuration
+
+
+if DEBUG:
+
+    # Use SQLite for local development.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            "OPTIONS": {
+                "timeout": 20,
+                "transaction_mode": "IMMEDIATE",
+            },
+        }
+    }
+
+    # Local cache supports development without Redis.
+    CACHES = {
+        "default": {
+            "BACKEND": (
+                "django.core.cache.backends.locmem.LocMemCache"
+            ),
+            "LOCATION": "amphibia-development",
+        }
+    }
+
+else:
+
+    # Use PostgreSQL for concurrent production operations.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+
+            # Retrieve database credentials from the environment.
+            "NAME": os.environ["POSTGRES_DB"],
+            "USER": os.environ["POSTGRES_USER"],
+            "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+            "HOST": os.environ["POSTGRES_HOST"],
+
+            "PORT": os.environ.get(
+                "POSTGRES_PORT",
+                "5432",
+            ),
+
+            # Reuse database connections where appropriate.
+            "CONN_MAX_AGE": 60,
+
+            "CONN_HEALTH_CHECKS": True,
+
+            "OPTIONS": {
+
+                # Verify the database server's TLS certificate.
+                # PostgreSQL's trusted CA must be configured.
+                "sslmode": "verify-full",
+            },
+        }
+    }
+
+    # Share rate-limit counters between production workers.
+    CACHES = {
+        "default": {
+            "BACKEND": (
+                "django.core.cache.backends.redis.RedisCache"
+            ),
+
+            # Must point to a secured Redis deployment.
+            "LOCATION": os.environ["REDIS_URL"],
+        }
+    }
+
+
+
+# HTTPS transport security
+
+
+# Enable HSTS only after confirming the production domain
+# has a correctly configured and working HTTPS deployment.
+SECURE_HSTS_SECONDS = (
+
+    0
+
+    if DEBUG
+
+    else int(
+        os.environ.get("DJANGO_HSTS_SECONDS", "0")
+    )
+)
+
+# Do not automatically apply HSTS to unrelated subdomains.
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+
+# Preloading requires a deliberate deployment decision.
+SECURE_HSTS_PRELOAD = False
