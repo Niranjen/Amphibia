@@ -1,27 +1,39 @@
 """
-URL configuration for amphibia project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+Main URL configuration for Amphibia.
 """
 
 from django.contrib import admin
+
+from django.contrib.auth import views as auth_views
+
 from django.urls import include, path
 
+
 urlpatterns = [
-    path("admin/", admin.site.urls),
 
-    path("accounts/", include("django.contrib.auth.urls")),
+    # Restricted Django administration interface.
+    path(
+        "admin/",
+        admin.site.urls,
+    ),
 
-    path("", include("encyclopedia.urls")),
+    # Use Django's established authentication implementation.
+    path(
+        "accounts/login/",
+        auth_views.LoginView.as_view(),
+        name="login",
+    ),
+
+    # Django 5.2 requires POST for logout.
+    path(
+        "accounts/logout/",
+        auth_views.LogoutView.as_view(),
+        name="logout",
+    ),
+
+    # Include the encyclopedia application's URL routes.
+    path(
+        "",
+        include("encyclopedia.urls"),
+    ),
 ]
