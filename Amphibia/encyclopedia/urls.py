@@ -1,5 +1,9 @@
 """
 URL routes for the Amphibia encyclopedia.
+
+Connects public articles, account registration, species creation,
+scientific contributions, collaborative editing and scientific
+reviews to their corresponding views.
 """
 
 from django.urls import path
@@ -7,55 +11,64 @@ from django.urls import path
 from . import views
 
 
-# Namespace prevents URL name conflicts with other Django apps.
+# Prevent URL naming conflicts with other Django applications.
 app_name = "encyclopedia"
 
 
 urlpatterns = [
-
-    # Public encyclopedia homepage.
+    # Display the public encyclopedia homepage.
     path(
         "",
         views.home,
         name="home",
     ),
 
-    # Contributor account registration.
+    # Allow visitors to register contributor accounts.
     path(
         "register/",
         views.register,
         name="register",
     ),
 
-    # Public species article.
+    # Allow registered users to create new species articles.
+    # This must appear before the dynamic species slug route.
+    path(
+        "species/new/",
+        views.add_species,
+        name="add_species",
+    ),
+
+    # Display an individual species article.
     path(
         "species/<slug:slug>/",
         views.species_detail,
         name="species",
     ),
 
-    # Authenticated scientific contribution.
+    # Allow registered users to publish scientific contributions.
     path(
         "species/<slug:slug>/contribute/",
         views.add_contribution,
         name="contribute",
     ),
 
-    # Author-only contribution modification.
+    # Create a new revision of an existing scientific contribution.
+    # Editing permissions are enforced by the view and service layer.
     path(
         "contribution/<int:pk>/edit/",
         views.edit_contribution,
         name="edit",
     ),
 
-    # Historical contribution revisions.
+    # Display historical revisions and scientific review records.
     path(
         "contribution/<int:pk>/history/",
         views.history,
         name="history",
     ),
 
-    # Authorised scientific review.
+    # Allow authorised reviewers to assess scientific contributions.
+    # Reviewer permissions are enforced on the server.
     path(
         "revision/<int:pk>/review/",
         views.review_revision,

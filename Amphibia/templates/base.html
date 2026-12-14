@@ -12,8 +12,9 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
+    <!-- Describe Amphibia for search engines. -->
     <meta name="description"
-          content="Amphibia, the open frog encyclopedia.">
+          content="Amphibia is a community-driven, evidence-based frog encyclopedia.">
 
     <!-- Allow individual pages to define their own title. -->
     <title>{% block title %}Amphibia{% endblock %}</title>
@@ -26,7 +27,7 @@
 
 <body>
 
-<!-- Allow keyboard users to bypass navigation. -->
+<!-- Allow keyboard users to bypass the navigation bar. -->
 <a class="skip-link" href="#main-content">
     Skip to main content
 </a>
@@ -35,6 +36,7 @@
 
     <div class="navigation">
 
+        <!-- Link the Amphibia branding to the homepage. -->
         <a class="brand"
            href="{% url 'encyclopedia:home' %}">
             Amphibia
@@ -42,20 +44,41 @@
 
         <nav aria-label="Main navigation">
 
+            <!-- Provide access to the species directory. -->
             <a href="{% url 'encyclopedia:home' %}">
                 Encyclopedia
             </a>
 
+            <!--
+                Allow users to create new species articles.
+                Authentication is enforced by the server.
+            -->
+            <a href="{% url 'encyclopedia:add_species' %}">
+                Create article
+            </a>
+
             {% if user.is_authenticated %}
 
-                <!-- Django automatically escapes the username. -->
-                <span class="muted">{{ user.username }}</span>
+                <!-- Display the authenticated contributor's username. -->
+                <span class="muted">
+                    {{ user.username }}
+                </span>
+
+                <!-- Only staff accounts see the administration link. -->
+                {% if user.is_staff %}
+
+                    <a href="{% url 'admin:index' %}">
+                        Administration
+                    </a>
+
+                {% endif %}
 
                 <!-- Logout changes session state and requires POST. -->
                 <form method="post"
                       action="{% url 'logout' %}"
                       class="inline-form">
 
+                    <!-- Protect logout against forged requests. -->
                     {% csrf_token %}
 
                     <button type="submit"
@@ -67,8 +90,12 @@
 
             {% else %}
 
-                <a href="{% url 'login' %}">Log in</a>
+                <!-- Allow existing contributors to authenticate. -->
+                <a href="{% url 'login' %}">
+                    Log in
+                </a>
 
+                <!-- Allow visitors to register contributor accounts. -->
                 <a href="{% url 'encyclopedia:register' %}">
                     Create account
                 </a>
@@ -102,7 +129,19 @@
 
     <strong>Amphibia</strong>
 
-    <p>An open, community-driven frog encyclopedia.</p>
+    <p>
+        An open, community-driven frog encyclopedia.
+    </p>
+
+    <p>
+        Supporting accessible, collaborative and
+        evidence-based scientific knowledge.
+    </p>
+
+    <p>
+        Every scientific contribution requires at least
+        one supporting reference.
+    </p>
 
     <p>
         Website verification does not constitute

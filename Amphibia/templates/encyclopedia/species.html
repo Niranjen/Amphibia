@@ -6,6 +6,7 @@
 
 {% block content %}
 
+<!-- Return to the main species directory. -->
 <a href="{% url 'encyclopedia:home' %}">
     &larr; Encyclopedia
 </a>
@@ -14,10 +15,27 @@
 
     <p class="eyebrow">SPECIES ARTICLE</p>
 
+    <!-- Display the common and scientific species names. -->
     <h1>{{ species.common_name }}</h1>
 
     <p class="scientific-name large">
         {{ species.scientific_name }}
+    </p>
+
+    <!-- Display the original article creator when available. -->
+    {% if species.created_by %}
+
+        <p class="muted">
+            Article created by {{ species.created_by.username }}
+            on {{ species.created_at|date:"j M Y" }}
+        </p>
+
+    {% endif %}
+
+    <!-- Explain that verification applies to individual contributions. -->
+    <p class="muted">
+        This article contains community-contributed information.
+        Each scientific contribution is reviewed independently.
     </p>
 
 </header>
@@ -28,30 +46,77 @@
 
         <h2>Scientific contributions</h2>
 
-        <p class="muted">
-            Each factual contribution has an independent
-            verification status.
+        <p>
+            Explore the available scientific information about
+            this species and its supporting references.
         </p>
 
-        {% if user.is_authenticated %}
+        <!-- Provide publication access to registered contributors. -->
+        <div class="contribution-actions">
 
-            <a class="button"
-               href="{% url 'encyclopedia:contribute' species.slug %}">
+            {% if user.is_authenticated and user.is_active %}
 
-                Add contribution
+                <a class="button"
+                   href="{% url 'encyclopedia:contribute' species.slug %}">
+                    + Add scientific contribution
+                </a>
 
-            </a>
+            {% else %}
 
-        {% else %}
+                <a class="button"
+                   href="{% url 'encyclopedia:contribute' species.slug %}">
+                    Log in to contribute
+                </a>
+
+                <a class="secondary-button"
+                   href="{% url 'encyclopedia:register' %}">
+                    Create account
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Explain how scientific verification works. -->
+        <section class="information-panel">
+
+            <h3>About this article</h3>
 
             <p>
-                <a href="{% url 'login' %}">Log in</a>
-                to contribute scientific knowledge.
+                Every scientific contribution must contain at least
+                one supporting reference.
             </p>
 
-        {% endif %}
+            <p>
+                <span class="status unreviewed">
+                    Not reviewed
+                </span>
 
-        <!-- Group scientific contributions by category. -->
+                Information has been submitted with references
+                but has not been independently assessed.
+            </p>
+
+            <p>
+                <span class="status verified">
+                    &#10003; Verified
+                </span>
+
+                An authorised reviewer has determined that the
+                supporting evidence supports the specific contribution.
+            </p>
+
+            <p>
+                <span class="status disputed">
+                    Disputed
+                </span>
+
+                A reviewer has identified concerns regarding
+                the information or its supporting evidence.
+            </p>
+
+        </section>
+
+        <!-- Group scientific contributions by their category. -->
         {% regroup facts by revision.get_category_display as categories %}
 
         {% for category in categories %}
@@ -62,18 +127,23 @@
 
                 {% for fact in category.list %}
 
-                    <article class="fact">
+                    <article class="fact"
+                             id="contribution-{{ fact.revision.contribution.pk }}">
 
-                        <!-- Reuse the common fact display component. -->
+                        <!-- Display content, references and verification. -->
                         {% include "encyclopedia/components/fact.html" with revision=fact.revision only %}
 
                         <div class="action-links">
 
+                            <!-- Allow visitors to inspect previous revisions. -->
                             <a href="{% url 'encyclopedia:history' fact.revision.contribution.pk %}">
                                 Revision history
                             </a>
 
-                            <!-- Button visibility is not access control. -->
+                            <!--
+                                Display editing controls only when permitted.
+                                Actual authorisation is enforced on the server.
+                            -->
                             {% if fact.can_edit %}
 
                                 <a href="{% url 'encyclopedia:edit' fact.revision.contribution.pk %}">
@@ -82,6 +152,7 @@
 
                             {% endif %}
 
+                            <!-- Only eligible reviewers see this action. -->
                             {% if fact.can_review %}
 
                                 <a href="{% url 'encyclopedia:review' fact.revision.pk %}">
@@ -100,17 +171,35 @@
 
         {% empty %}
 
-            <p class="empty-state">
-                No scientific contributions have been
-                published for this species yet.
-            </p>
+            <!-- Display an informative message for empty articles. -->
+            <section class="information-panel">
+
+                <h3>No current scientific contributions</h3>
+
+                <p>
+                    There are currently no scientific contributions
+                    available for public display on this species page.
+                </p>
+
+                <p>
+                    You can help expand this article by submitting
+                    factual information with supporting references.
+                </p>
+
+                <a class="button"
+                   href="{% url 'encyclopedia:contribute' species.slug %}">
+                    Publish a contribution
+                </a>
+
+            </section>
 
         {% endfor %}
 
-        <!-- Paginate contributions to prevent oversized pages. -->
+        <!-- Paginate contributions to avoid oversized pages. -->
         {% if page.has_other_pages %}
 
-            <nav class="pagination" aria-label="Contribution pages">
+            <nav class="pagination"
+                 aria-label="Scientific contribution pages">
 
                 {% if page.has_previous %}
 
@@ -137,30 +226,44 @@
 
         {% endif %}
 
-        <!-- Authors can find their recent rejected contributions. -->
+        <!-- Allow original contributors to locate their submissions. -->
         {% if own_contributions %}
 
-            <section>
+            <section class="article-section">
 
                 <h2>Your recent contributions</h2>
 
+                <p class="muted">
+                    View your original submissions, inspect their
+                    revision histories and make corrections.
+                </p>
+
                 {% for contribution in own_contributions %}
 
-                    <p>
+                    <article class="fact">
 
-                        Contribution #{{ contribution.pk }}
+                        <h3>
+                            Contribution #{{ contribution.pk }}
+                        </h3>
 
-                        <a href="{% url 'encyclopedia:history' contribution.pk %}">
-                            History
-                        </a>
+                        <p class="muted">
+                            Originally published on
+                            {{ contribution.created_at|date:"j M Y" }}
+                        </p>
 
-                        ·
+                        <div class="action-links">
 
-                        <a href="{% url 'encyclopedia:edit' contribution.pk %}">
-                            Edit
-                        </a>
+                            <a href="{% url 'encyclopedia:history' contribution.pk %}">
+                                View history
+                            </a>
 
-                    </p>
+                            <a href="{% url 'encyclopedia:edit' contribution.pk %}">
+                                Edit contribution
+                            </a>
+
+                        </div>
+
+                    </article>
 
                 {% endfor %}
 
@@ -170,13 +273,20 @@
 
     </section>
 
-    <!--
-        Taxonomic information is managed by administrators.
-        Amphibia currently documents frogs, belonging to Anura.
-    -->
+    <!-- Display the species directory's taxonomic information. -->
     <aside class="taxonomy-panel">
 
         <h2>Scientific classification</h2>
+
+        <!--
+            Directory metadata has no independent verification status.
+            Do not inherit verification from an unrelated contribution.
+        -->
+        <p class="muted">
+            Classification metadata is not independently verified
+            by this panel. Consult the sourced taxonomy contributions
+            and their individual review records.
+        </p>
 
         <dl>
 
@@ -199,11 +309,41 @@
             <dd>{{ species.genus }}</dd>
 
             <dt>Scientific name</dt>
+
             <dd class="scientific-name">
                 {{ species.scientific_name }}
             </dd>
 
         </dl>
+
+        <!-- Display article publication information. -->
+        <h3>Article information</h3>
+
+        <dl>
+
+            <dt>Created</dt>
+
+            <dd>
+                {{ species.created_at|date:"j M Y" }}
+            </dd>
+
+            {% if species.created_by %}
+
+                <dt>Original contributor</dt>
+
+                <dd>
+                    {{ species.created_by.username }}
+                </dd>
+
+            {% endif %}
+
+        </dl>
+
+        <p class="muted">
+            Amphibia is collaboratively maintained.
+            Scientific information may change as new evidence
+            becomes available.
+        </p>
 
     </aside>
 

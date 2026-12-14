@@ -1,15 +1,21 @@
-/* 
-   Amphibia — Global colour system
-    */
+/*
+   Amphibia global colour system.
+   Centralised variables maintain consistent styling across the website.
+*/
 
 :root {
     --background: #f7f8f4;
     --surface: #ffffff;
     --text: #202920;
     --muted: #566456;
+
     --primary: #24563c;
     --primary-dark: #163c29;
+    --primary-light: #e8f0e9;
+
     --border: #dce3d9;
+    --input-border: #879886;
+    --focus: #388758;
 
     --verified-background: #e7f4e8;
     --verified-text: #205d32;
@@ -22,15 +28,20 @@
 
     --danger-background: #fce8e8;
     --danger-text: #962727;
+
+    --radius-small: 4px;
+    --radius-medium: 6px;
+    --radius-large: 10px;
+
+    --container-width: 1200px;
 }
 
 
-/* 
-   Base document styles
-    */
+/* Base document styles */
 
-/* Include padding and borders in element dimensions. */
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -38,17 +49,19 @@ body {
     margin: 0;
     background: var(--background);
     color: var(--text);
+
     font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
     line-height: 1.75;
 
-    /* Prevent long URLs from breaking page layouts. */
+    /* Prevent long references from breaking page layouts. */
     overflow-wrap: anywhere;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
     color: var(--primary-dark);
     line-height: 1.3;
 }
@@ -69,6 +82,14 @@ h3 {
     font-size: 1.1rem;
 }
 
+h4 {
+    font-size: 1rem;
+}
+
+p {
+    margin: 12px 0;
+}
+
 a {
     color: var(--primary);
     text-underline-offset: 3px;
@@ -78,20 +99,33 @@ a:hover {
     color: var(--primary-dark);
 }
 
-/* Provide visible keyboard-navigation indicators. */
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 25px 0;
+}
+
+
+/* Keyboard navigation and focus indicators */
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
-select:focus-visible {
-    outline: 3px solid #388758;
+select:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--focus);
     outline-offset: 4px;
 }
 
 
-/* 
-   Navigation
-    */
+/* Website navigation */
 
 .site-header {
     background: var(--surface);
@@ -130,24 +164,27 @@ select:focus-visible {
     text-decoration: none;
 }
 
+.navigation nav a:hover {
+    text-decoration: underline;
+}
+
 .inline-form {
     display: inline;
+    margin: 0;
 }
 
 
-/* 
-   Main page layout
-    */
+/* Main page layout */
 
 .container {
-    max-width: 1200px;
+    max-width: var(--container-width);
     min-height: 75vh;
     margin: 0 auto;
     padding: 40px 30px;
 }
 
 .hero {
-    max-width: 800px;
+    max-width: 850px;
     padding: 35px 0;
 }
 
@@ -156,7 +193,7 @@ select:focus-visible {
 }
 
 .hero > p {
-    max-width: 680px;
+    max-width: 720px;
 }
 
 .eyebrow {
@@ -183,9 +220,7 @@ select:focus-visible {
 }
 
 
-/* 
-   Search interface
-    */
+/* Search interface */
 
 .search-form {
     margin: 35px 0 15px;
@@ -193,6 +228,7 @@ select:focus-visible {
 
 .search-row {
     display: flex;
+    align-items: stretch;
     gap: 10px;
 }
 
@@ -201,10 +237,12 @@ select:focus-visible {
     min-width: 0;
 }
 
+.search-row button {
+    flex-shrink: 0;
+}
 
-/* 
-   Form elements
-    */
+
+/* Primary and secondary buttons */
 
 button,
 input,
@@ -214,28 +252,61 @@ textarea {
 }
 
 button,
-.button {
-    display: inline-block;
-    background: var(--primary);
-    color: white;
-    border: 1px solid var(--primary);
-    border-radius: 5px;
+.button,
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
     padding: 10px 20px;
-    cursor: pointer;
+
+    border: 1px solid var(--primary);
+    border-radius: var(--radius-medium);
+
+    font-weight: 500;
+    text-align: center;
     text-decoration: none;
+
+    cursor: pointer;
+}
+
+button,
+.button {
+    background: var(--primary);
+    color: var(--surface);
 }
 
 button:hover,
 .button:hover {
     background: var(--primary-dark);
-    color: white;
+    border-color: var(--primary-dark);
+    color: var(--surface);
+}
+
+.secondary-button {
+    background: transparent;
+    color: var(--primary);
+}
+
+.secondary-button:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
 }
 
 .navigation-button {
+    min-height: 44px;
     background: transparent;
     border: 0;
     color: var(--primary);
     padding: 0;
+    font-size: 0.95rem;
 }
 
 .navigation-button:hover {
@@ -244,25 +315,90 @@ button:hover,
     text-decoration: underline;
 }
 
+
+/* Community publication controls */
+
+.contribution-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin: 25px 0;
+}
+
+.contribution-actions .button,
+.contribution-actions .secondary-button {
+    min-height: 46px;
+}
+
+.action-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+
+    font-size: 0.85rem;
+    margin-top: 15px;
+}
+
+.action-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    font-weight: 500;
+}
+
+
+/* Form elements */
+
 label {
     display: block;
     font-weight: bold;
     margin-bottom: 8px;
 }
 
-input:not([type="hidden"]),
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
     width: 100%;
+    min-height: 44px;
     padding: 12px;
-    border: 1px solid #a8b5a7;
-    border-radius: 5px;
-    background: white;
+
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-medium);
+
+    background: var(--surface);
     color: var(--text);
 }
 
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--primary);
+}
+
 textarea {
+    min-height: 120px;
     resize: vertical;
+}
+
+fieldset {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+    padding: 20px;
+}
+
+legend {
+    color: var(--primary-dark);
+    font-weight: bold;
+    padding: 0 8px;
 }
 
 .helptext {
@@ -272,48 +408,98 @@ textarea {
     margin-top: 7px;
 }
 
+.helptext ul {
+    padding-left: 22px;
+}
+
 .form-panel {
     max-width: 760px;
     margin: 0 auto;
 }
 
+.form-panel h1 {
+    margin-bottom: 15px;
+}
+
+.form-panel form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    padding: 28px;
+    margin-top: 25px;
+}
+
 .form-panel form p {
-    margin-bottom: 24px;
+    margin: 0 0 24px;
 }
 
 .form-panel form > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     margin-left: 14px;
 }
 
-/* Make validation errors visible and distinguishable. */
-.errorlist {
-    color: var(--danger-text);
-    background: var(--danger-background);
-    padding: 12px 30px;
-    border-radius: 4px;
+.form-panel .information-panel {
+    background: var(--primary-light);
+}
+
+.form-panel .information-panel ul {
+    padding-left: 24px;
 }
 
 
-/* 
-   Species directory
-    */
+/* Form validation */
+
+.errorlist {
+    color: var(--danger-text);
+    background: var(--danger-background);
+
+    border: 1px solid #e5baba;
+    border-radius: var(--radius-small);
+
+    padding: 12px 30px;
+    margin: 12px 0;
+
+    font-size: 0.9rem;
+}
+
+.errorlist li + li {
+    margin-top: 5px;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+    border: 2px solid var(--danger-text);
+}
+
+.errorlist.nonfield {
+    margin-bottom: 24px;
+}
+
+
+/* Species directory */
 
 .species-grid {
     display: grid;
 
-    /* Automatically adjust columns to the available width. */
+    /* Adjust the number of columns to the available width. */
     grid-template-columns: repeat(
         auto-fit,
-        minmax(230px, 1fr)
+        minmax(min(230px, 100%), 1fr)
     );
 
     gap: 20px;
 }
 
 .species-card {
+    min-width: 0;
     background: var(--surface);
+
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-medium);
+
     padding: 25px;
 }
 
@@ -322,7 +508,7 @@ textarea {
 }
 
 .species-card h3 {
-    margin-bottom: 5px;
+    margin: 8px 0;
 }
 
 .species-card h3 a {
@@ -330,18 +516,70 @@ textarea {
     text-decoration: none;
 }
 
+.species-card h3 a:hover {
+    text-decoration: underline;
+}
+
+.species-card .eyebrow {
+    margin-top: 0;
+}
+
+.species-card .scientific-name {
+    margin: 5px 0;
+}
+
+.species-card .action-links {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+/* Empty search results occupy the full directory width. */
+.species-grid > .information-panel {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+
+/* Pagination */
+
 .pagination {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 20px;
+
     margin-top: 30px;
+    padding: 15px 0;
+}
+
+.pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    padding: 7px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+
+    background: var(--surface);
+    text-decoration: none;
+}
+
+.pagination a:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+.pagination span {
+    color: var(--muted);
+    font-size: 0.9rem;
 }
 
 
-/* 
-   Scientific species articles
-    */
+/* Scientific species articles */
 
 .article-header {
     margin: 25px 0 35px;
@@ -353,11 +591,23 @@ textarea {
     margin: 10px 0;
 }
 
+.article-header .scientific-name {
+    margin: 5px 0 15px;
+}
+
 .article-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 300px;
     align-items: start;
     gap: 35px;
+}
+
+.article-content {
+    min-width: 0;
+}
+
+.article-content > h2:first-child {
+    margin-top: 0;
 }
 
 .article-section {
@@ -369,15 +619,36 @@ textarea {
     border-bottom: 1px solid var(--border);
 }
 
+.article-section > h3 {
+    margin-top: 25px;
+}
+
+
+/* Scientific classification panel */
+
 .taxonomy-panel {
+    min-width: 0;
     background: var(--surface);
+
     border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 20px;
+    border-radius: var(--radius-medium);
+
+    padding: 22px;
 }
 
 .taxonomy-panel h2 {
     font-size: 1.25rem;
+    margin-top: 0;
+}
+
+.taxonomy-panel h3 {
+    padding-top: 18px;
+    margin-top: 25px;
+    border-top: 1px solid var(--border);
+}
+
+.taxonomy-panel dl {
+    margin: 15px 0;
 }
 
 .taxonomy-panel dt {
@@ -387,138 +658,269 @@ textarea {
 }
 
 .taxonomy-panel dd {
+    margin: 2px 0 0;
     font-weight: bold;
-    margin-left: 0;
+}
+
+.taxonomy-panel dd.scientific-name {
+    color: var(--primary-dark);
+}
+
+.taxonomy-panel .muted {
+    line-height: 1.6;
 }
 
 
-/* 
-   Contributions and references
-    */
+/* Scientific contributions */
 
 .fact {
+    min-width: 0;
     background: var(--surface);
+
     padding: 24px;
     margin: 20px 0;
+
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-medium);
+
+    /* Leave space when navigating directly to a contribution. */
+    scroll-margin-top: 20px;
+}
+
+.fact h3:first-child {
+    margin-top: 0;
 }
 
 .fact-text {
     font-size: 1.05rem;
+    overflow-wrap: anywhere;
 }
+
+.fact-text p {
+    margin: 12px 0;
+}
+
+.fact-text ul,
+.fact-text ol {
+    padding-left: 25px;
+}
+
+.fact .action-links {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+.fact .muted {
+    font-size: 0.85rem;
+}
+
+
+/* Scientific references */
 
 .references {
     padding: 12px 0;
     margin-top: 15px;
+
     border-top: 1px solid var(--border);
+
     font-size: 0.9rem;
 }
 
 .references h3 {
-    margin: 5px 0;
+    margin: 5px 0 10px;
 }
 
-.references ol {
+.references ol,
+.references ul {
     padding-left: 24px;
+}
+
+.references li {
+    margin-bottom: 8px;
+}
+
+.references a {
+    overflow-wrap: anywhere;
+    word-break: normal;
 }
 
 .review-details {
     background: var(--background);
     border-left: 3px solid var(--primary);
+    border-radius: var(--radius-small);
+
+    margin-top: 15px;
     padding: 15px;
+
     font-size: 0.9rem;
 }
 
-.action-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    font-size: 0.85rem;
-    margin-top: 15px;
-}
 
-
-/* 
-   Verification indicators
-    */
+/* Scientific verification indicators */
 
 /*
-   Statuses include readable text.
-   Colour is not the sole method of conveying meaning.
+   Every status contains readable text.
+   Colour alone is never used to communicate verification.
 */
 
 .status {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    max-width: 100%;
     padding: 4px 10px;
-    border-radius: 4px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+
     font-size: 0.8rem;
     font-weight: bold;
+    line-height: 1.5;
 }
 
-.verified {
+.status.verified {
     background: var(--verified-background);
     color: var(--verified-text);
+    border-color: #c8e3cd;
 }
 
-.unreviewed {
+.status.unreviewed {
     background: var(--unreviewed-background);
     color: var(--unreviewed-text);
+    border-color: #d6ddd8;
 }
 
-.disputed {
+.status.disputed {
     background: var(--warning-background);
     color: var(--warning-text);
+    border-color: #ead6a1;
 }
 
-.rejected {
+.status.rejected {
     background: var(--danger-background);
     color: var(--danger-text);
+    border-color: #e5baba;
 }
 
 
-/* 
-   Information and notification panels
-    */
+/* Information panels */
 
 .information-panel {
+    min-width: 0;
     background: var(--surface);
+
     border: 1px solid var(--border);
-    border-radius: 5px;
+    border-radius: var(--radius-medium);
+
     padding: 24px;
     margin: 20px 0 35px;
 }
 
-.information-panel h2 {
+.information-panel h2:first-child,
+.information-panel h3:first-child {
     margin-top: 0;
 }
 
-.message {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: 4px;
-    padding: 15px;
-    margin-bottom: 20px;
+.information-panel p:last-child {
+    margin-bottom: 0;
+}
+
+.information-panel ul,
+.information-panel ol {
+    padding-left: 24px;
+}
+
+.information-panel .status {
+    margin-right: 5px;
+}
+
+.information-panel .button {
+    margin-top: 10px;
 }
 
 .empty-state {
     padding: 25px;
+
     background: var(--surface);
     color: var(--muted);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
 }
 
 
-/* 
-   Accessibility
-    */
+/* Website notifications */
 
-/* Make skip navigation visible only when focused. */
+.message {
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius-small);
+
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.message.success {
+    background: var(--verified-background);
+    color: var(--verified-text);
+    border-left-color: var(--verified-text);
+}
+
+.message.warning {
+    background: var(--warning-background);
+    color: var(--warning-text);
+    border-left-color: var(--warning-text);
+}
+
+.message.error {
+    background: var(--danger-background);
+    color: var(--danger-text);
+    border-left-color: var(--danger-text);
+}
+
+
+/* Revision history */
+
+.revision-history {
+    margin: 25px 0;
+}
+
+.revision-history .fact {
+    margin-bottom: 25px;
+}
+
+.revision-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 15px;
+
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.revision-meta .status {
+    margin-left: 0;
+}
+
+
+/* Accessibility */
+
+/* Make skip navigation visible when focused by a keyboard user. */
 .skip-link {
     position: absolute;
     top: -100px;
     left: 15px;
-    background: white;
+
+    background: var(--surface);
+    color: var(--primary-dark);
+
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-small);
+
     padding: 10px 15px;
     z-index: 100;
 }
@@ -527,15 +929,21 @@ textarea {
     top: 10px;
 }
 
+/* Preserve visible selection contrast. */
+::selection {
+    background: var(--primary);
+    color: var(--surface);
+}
 
-/* 
-   Footer
-    */
+
+/* Website footer */
 
 .site-footer {
     background: var(--primary-dark);
     color: #f2f6f1;
+
     padding: 35px 30px;
+
     text-align: center;
     font-size: 0.9rem;
 }
@@ -550,10 +958,32 @@ textarea {
     margin: 10px auto;
 }
 
+.site-footer a {
+    color: #f2f6f1;
+}
 
-/* 
-   Responsive design
-    */
+.site-footer a:hover {
+    color: var(--surface);
+}
+
+
+/* Tablet and mobile layouts */
+
+@media (max-width: 900px) {
+
+    .article-layout {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 22px;
+    }
+
+    .taxonomy-panel {
+        padding: 18px;
+    }
+
+    .navigation nav {
+        gap: 16px;
+    }
+}
 
 @media (max-width: 768px) {
 
@@ -561,31 +991,185 @@ textarea {
         flex-direction: column;
         align-items: flex-start;
         padding: 15px 20px;
+        gap: 12px;
     }
 
     .navigation nav {
-        gap: 15px;
+        gap: 10px 15px;
+    }
+
+    .navigation nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
     }
 
     .container {
         padding: 25px 20px;
     }
 
-    .article-layout {
-        grid-template-columns: 1fr;
+    .hero {
+        padding: 20px 0;
     }
 
-    /* Keep the reading order consistent with document order. */
+    .article-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    /* Preserve the article's original reading order. */
+    .taxonomy-panel {
+        width: 100%;
+    }
 
     .search-row {
         flex-direction: column;
     }
 
     .species-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contribution-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .contribution-actions .button,
+    .contribution-actions .secondary-button {
+        width: 100%;
     }
 
     .fact {
         padding: 18px;
+    }
+
+    .information-panel {
+        padding: 20px;
+    }
+
+    .form-panel form {
+        padding: 20px;
+    }
+
+    .pagination {
+        gap: 12px;
+    }
+}
+
+
+/* Small mobile devices */
+
+@media (max-width: 480px) {
+
+    .container {
+        padding: 20px 15px;
+    }
+
+    .navigation {
+        padding: 12px 15px;
+    }
+
+    .brand {
+        font-size: 1.8rem;
+    }
+
+    h2 {
+        font-size: 1.45rem;
+    }
+
+    .species-card,
+    .fact,
+    .information-panel,
+    .taxonomy-panel {
+        padding: 16px;
+    }
+
+    .form-panel form {
+        padding: 16px;
+    }
+
+    .form-panel form > button {
+        width: 100%;
+    }
+
+    .form-panel form > a {
+        display: flex;
+        justify-content: center;
+        margin: 10px 0 0;
+    }
+
+    .action-links {
+        align-items: flex-start;
+        gap: 8px 15px;
+    }
+
+    .site-footer {
+        padding: 25px 15px;
+    }
+}
+
+
+/* Printing scientific articles */
+
+@media print {
+
+    body {
+        background: white;
+        color: black;
+        font-size: 11pt;
+    }
+
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .search-form,
+    .contribution-actions,
+    .action-links,
+    .pagination,
+    .message,
+    button,
+    .button,
+    .secondary-button {
+        display: none;
+    }
+
+    .container {
+        max-width: none;
+        min-height: auto;
+        padding: 0;
+    }
+
+    .article-layout {
+        display: block;
+    }
+
+    .fact,
+    .taxonomy-panel,
+    .information-panel {
+        border: 1px solid #999999;
+        background: white;
+        box-shadow: none;
+    }
+
+    .taxonomy-panel {
+        margin-top: 20px;
+    }
+
+    h1,
+    h2,
+    h3 {
+        color: black;
+        break-after: avoid;
+    }
+
+    a {
+        color: black;
+    }
+
+    .status {
+        color: black;
+        background: white;
+        border: 1px solid #999999;
     }
 }

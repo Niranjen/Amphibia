@@ -8,16 +8,19 @@
 
 <section class="hero">
 
-    <p class="eyebrow">OPEN SCIENTIFIC KNOWLEDGE</p>
+    <p class="eyebrow">
+        OPEN SCIENTIFIC KNOWLEDGE
+    </p>
 
     <h1>Discover the world of frogs.</h1>
 
     <p>
-        Explore frog species and discover evidence-supported
-        information from a collaborative scientific community.
+        Explore frog species, create encyclopedia articles
+        and contribute evidence-supported scientific information
+        to a collaborative knowledge platform.
     </p>
 
-    <!-- Searching is read-only, so use the GET method. -->
+    <!-- Allow visitors to search existing species articles. -->
     <form method="get" class="search-form">
 
         <label for="species-search">
@@ -26,73 +29,89 @@
 
         <div class="search-row">
 
-            <input id="species-search"
-                   type="search"
-                   name="q"
-                   value="{{ query }}"
-                   maxlength="200"
-                   placeholder="Species, scientific name or family">
+            <input
+                id="species-search"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                maxlength="200"
+                placeholder="Common name, scientific name or family"
+            >
 
-            <button type="submit">Search</button>
+            <button type="submit">
+                Search
+            </button>
 
         </div>
 
     </form>
 
+    <!-- Display the number of documented species. -->
     <p class="muted">
         {{ species_count }} documented species
     </p>
 
+    <!-- Provide direct access to article creation and contributions. -->
+    <div class="contribution-actions">
+
+        <a class="button"
+           href="{% url 'encyclopedia:add_species' %}">
+            + Create species article
+        </a>
+
+        <a class="secondary-button"
+           href="#species-directory">
+            Explore and contribute
+        </a>
+
+    </div>
+
+    <!-- Explain the account requirement to anonymous visitors. -->
+    {% if not user.is_authenticated %}
+
+        <p class="muted">
+            Anyone can read Amphibia.
+            <a href="{% url 'encyclopedia:register' %}">
+                Create an account
+            </a>
+            to publish articles and contribute scientific knowledge.
+        </p>
+
+    {% endif %}
+
 </section>
 
-<!-- Explain the meaning of Amphibia's verification system. -->
-<section class="information-panel">
-
-    <h2>Knowledge supported by evidence</h2>
-
-    <p>
-        Every published scientific contribution
-        must include at least one supporting reference.
-    </p>
-
-    <span class="status unreviewed">Not reviewed</span>
-
-    <p>
-        References are provided, but the contribution
-        has not been independently checked.
-    </p>
-
-    <span class="status verified">✓ Verified</span>
-
-    <p>
-        An authorised reviewer has assessed the supporting evidence.
-    </p>
-
-</section>
-
-<section>
+<!-- Display available species and search results. -->
+<section id="species-directory">
 
     <h2>
+
         {% if query %}
             Search results for "{{ query }}"
         {% else %}
             Explore species
         {% endif %}
+
     </h2>
 
-    <!-- Render only species on the current results page. -->
     <div class="species-grid">
 
         {% for species in page %}
 
             <article class="species-card">
 
-                <p class="eyebrow">{{ species.family }}</p>
+                <!-- Display the scientific family. -->
+                <p class="eyebrow">
+                    {{ species.family }}
+                </p>
 
+                <!-- Link to the individual species article. -->
                 <h3>
+
                     <a href="{% url 'encyclopedia:species' species.slug %}">
                         {{ species.common_name }}
                     </a>
+
                 </h3>
 
                 <p class="scientific-name">
@@ -103,20 +122,67 @@
                     Genus: {{ species.genus }}
                 </p>
 
+                <!-- Provide reading and contribution options. -->
+                <div class="action-links">
+
+                    <a href="{% url 'encyclopedia:species' species.slug %}">
+                        Read article
+                    </a>
+
+                    <a href="{% url 'encyclopedia:contribute' species.slug %}">
+                        Contribute a fact
+                    </a>
+
+                </div>
+
             </article>
 
         {% empty %}
 
-            <p>No matching species were found.</p>
+            <!-- Encourage article creation when no species exist. -->
+            <div class="information-panel">
+
+                {% if query %}
+
+                    <h3>No matching species found</h3>
+
+                    <p>
+                        Try another common name, scientific name
+                        or taxonomic family.
+                    </p>
+
+                    <p>
+                        If the species has not already been documented,
+                        you can create a new encyclopedia article.
+                    </p>
+
+                {% else %}
+
+                    <h3>No species documented yet</h3>
+
+                    <p>
+                        Help establish Amphibia's scientific encyclopedia
+                        by publishing its first species article.
+                    </p>
+
+                {% endif %}
+
+                <a class="button"
+                   href="{% url 'encyclopedia:add_species' %}">
+                    Create species article
+                </a>
+
+            </div>
 
         {% endfor %}
 
     </div>
 
-    <!-- Preserve the search query when changing pages. -->
+    <!-- Preserve the search query when navigating between pages. -->
     {% if page.has_other_pages %}
 
-        <nav class="pagination" aria-label="Search results pages">
+        <nav class="pagination"
+             aria-label="Species directory pages">
 
             {% if page.has_previous %}
 
@@ -142,6 +208,74 @@
         </nav>
 
     {% endif %}
+
+</section>
+
+<!-- Explain the scientific verification system. -->
+<section class="information-panel">
+
+    <h2>Knowledge supported by evidence</h2>
+
+    <p>
+        Every published scientific contribution must include
+        at least one supporting reference.
+    </p>
+
+    <span class="status unreviewed">
+        Not reviewed
+    </span>
+
+    <p>
+        Supporting references have been provided, but the
+        contribution has not been independently assessed.
+    </p>
+
+    <span class="status verified">
+        &#10003; Verified
+    </span>
+
+    <p>
+        An authorised reviewer has determined that the
+        cited evidence supports the scientific contribution.
+    </p>
+
+    <span class="status disputed">
+        Disputed
+    </span>
+
+    <p>
+        A reviewer has identified concerns regarding the
+        contribution or its supporting evidence.
+    </p>
+
+    <p class="muted">
+        Verification applies to individual scientific contributions,
+        not entire species articles, and does not constitute formal
+        academic peer review.
+    </p>
+
+</section>
+
+<!-- Explain the collaborative nature of the encyclopedia. -->
+<section class="information-panel">
+
+    <h2>Contribute to Amphibia</h2>
+
+    <p>
+        Amphibia is a community-driven encyclopedia.
+        Registered contributors can create species articles,
+        publish scientific facts and provide supporting references.
+    </p>
+
+    <p>
+        Contributions are published following successful validation
+        without requiring prior scientific approval.
+    </p>
+
+    <a class="button"
+       href="{% url 'encyclopedia:add_species' %}">
+        Start contributing
+    </a>
 
 </section>
 

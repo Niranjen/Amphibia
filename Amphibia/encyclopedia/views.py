@@ -1,14 +1,14 @@
-from django.shortcuts import render
-
 """
 Amphibia website controllers.
 
 Views coordinate forms, permissions, service operations
 and rendered HTML responses.
+
+Scientific publication and verification rules are enforced
+through the service layer.
 """
 
 from django.contrib import messages
-
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 
@@ -18,7 +18,6 @@ from django.core.exceptions import (
 )
 
 from django.core.paginator import Paginator
-
 from django.db import IntegrityError, transaction
 
 from django.shortcuts import (
@@ -37,16 +36,19 @@ from .forms import (
     ContributionForm,
     EditContributionForm,
     ReviewForm,
+    SpeciesSubmissionForm,
 )
 
 from .models import (
     Species,
     Contribution,
     Revision,
+    ReviewDecision,
 )
 
 from .permissions import (
     can_edit,
+    can_review,
     can_review_contribution,
 )
 
@@ -57,10 +59,47 @@ from .selectors import (
 )
 
 from .services import (
+    publish_species,
     publish_contribution,
     revise_contribution,
     review_contribution,
 )
+
+
+def _can_review_revision(user, revision):
+    """
+    Determine whether a user may review a particular revision.
+
+    Both the original contributor and the individual revision
+    author are prohibited from reviewing their own work.
+    """
+
+    return (
+        can_review_contribution(
+            user,
+            revision.contribution,
+        )
+        and user.pk != revision.effective_author_id
+    )
+
+
+def _can_view_rejected_content(user, contribution):
+    """
+    Restrict access to rejected scientific content.
+
+    Editing permission alone must not grant access to
+    rejected content when collaborative editing is introduced.
+    """
+
+    if not user.is_authenticated or not user.is_active:
+        return False
+
+    # Allow the original contributor to inspect rejected work.
+    if user.pk == contribution.author_id:
+        return True
+
+    # Allow authorised reviewers to inspect rejected content.
+    return can_review(user)
 
 
 @require_safe
@@ -68,18 +107,20 @@ def home(request):
     """
     Display the searchable species directory.
 
-    GET and HEAD requests are permitted.
+    Anyone can access the homepage without an account.
+    Only GET and HEAD requests are permitted.
     """
 
-    # Limit the length of user-controlled search input.
-    query = request.GET.get("q", "")[:200]
+    # Limit user-controlled search input.
+    query = request.GET.get("q", "").strip()[:200]
 
-    # Retrieve matching species using the selector layer.
+    # Retrieve matching species through the selector layer.
     species = search_species(query)
 
-    # Avoid rendering the entire database on a single page.
+    # Limit the number of species displayed on each page.
     paginator = Paginator(species, 24)
 
+    # Handle missing or invalid page numbers safely.
     page = paginator.get_page(
         request.GET.get("page")
     )
@@ -98,7 +139,9 @@ def home(request):
 @require_safe
 def species_detail(request, slug):
     """
-    Display a frog species and its current scientific contributions.
+    Display a frog species and its scientific contributions.
+
+    Articles are publicly accessible without authentication.
     """
 
     # Return HTTP 404 when the species does not exist.
@@ -107,55 +150,58 @@ def species_detail(request, slug):
         slug=slug,
     )
 
-    # Retrieve the latest non-rejected contributions.
+    # Retrieve the current non-rejected scientific revisions.
     revisions = current_revisions(species)
 
-    # Limit how many contributions are displayed per page.
-    page = Paginator(
-        revisions,
-        25,
-    ).get_page(
+    # Retrieve revision authors without unnecessary queries.
+    revisions = revisions.select_related("author")
+
+    # Limit the number of contributions displayed per page.
+    paginator = Paginator(revisions, 25)
+
+    page = paginator.get_page(
         request.GET.get("page")
     )
 
     facts = []
 
+    # Determine which actions are available for each contribution.
     for revision in page:
 
-        # These permissions determine which buttons are displayed.
-        # Services separately enforce the same permissions.
         facts.append(
             {
                 "revision": revision,
 
+                # Determine whether the user may edit this fact.
                 "can_edit": can_edit(
                     request.user,
                     revision.contribution,
                 ),
 
+                # Only authorised independent reviewers may
+                # review contributions awaiting assessment.
                 "can_review": (
                     revision.status == "unreviewed"
-
-                    and can_review_contribution(
+                    and _can_review_revision(
                         request.user,
-                        revision.contribution,
+                        revision,
                     )
                 ),
             }
         )
 
-    # Authors must still be able to locate their rejected
-    # contributions and submit corrected revisions.
     own_contributions = []
 
-    if request.user.is_authenticated:
+    # Allow contributors to locate their previous submissions,
+    # including contributions that have been rejected.
+    if (
+        request.user.is_authenticated
+        and request.user.is_active
+    ):
 
         own_contributions = (
-
             species.contributions
-
             .filter(author=request.user)
-
             .order_by("-created_at", "-pk")[:50]
         )
 
@@ -174,32 +220,32 @@ def species_detail(request, slug):
 @require_http_methods(["GET", "POST"])
 def register(request):
     """
-    Register a normal contributor account.
+    Register an ordinary Amphibia contributor account.
     """
 
-    # Existing users do not need another registration form.
+    # Existing authenticated users do not need another account.
     if request.user.is_authenticated:
-
         return redirect("encyclopedia:home")
 
     if request.method == "POST":
 
-        # Validate the submitted username and password.
+        # Validate registration details and passwords.
         form = RegistrationForm(request.POST)
 
         if form.is_valid():
 
             try:
 
+                # Prevent incomplete account creation.
                 with transaction.atomic():
 
-                    # Django hashes passwords automatically.
+                    # Django securely hashes the password.
                     user = form.save()
 
             except IntegrityError:
 
-                # Handle a possible concurrent registration
-                # using the same username.
+                # Handle conflicting account registrations
+                # without exposing internal database details.
                 form.add_error(
                     None,
                     "The account could not be created. "
@@ -208,7 +254,7 @@ def register(request):
 
             else:
 
-                # Django manages session creation and rotation.
+                # Django manages authenticated session creation.
                 login(request, user)
 
                 messages.success(
@@ -216,16 +262,101 @@ def register(request):
                     "Welcome to Amphibia.",
                 )
 
-                return redirect("encyclopedia:home")
+                return redirect(
+                    "encyclopedia:home"
+                )
 
     else:
 
+        # Display an empty registration form.
         form = RegistrationForm()
 
     return render(
         request,
         "registration/register.html",
-        {"form": form},
+        {
+            "form": form,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def add_species(request):
+    """
+    Allow any registered contributor to create a species article.
+
+    Administrator privileges and prior scientific approval
+    are not required.
+
+    Every new species article must contain a sourced
+    scientific contribution.
+    """
+
+    # Prevent disabled accounts from accessing publication.
+    if not request.user.is_active:
+        raise PermissionDenied
+
+    if request.method == "POST":
+
+        # Validate species information and mandatory references.
+        form = SpeciesSubmissionForm(request.POST)
+
+        if form.is_valid():
+
+            try:
+
+                # The service creates the species and its initial
+                # scientific contribution in one transaction.
+                species = publish_species(
+                    user=request.user,
+                    data=form.cleaned_data,
+                )
+
+            except ValidationError as error:
+
+                # Display validation failures without exposing
+                # internal application information.
+                form.add_error(
+                    None,
+                    error.messages,
+                )
+
+            except IntegrityError:
+
+                # Handle conflicting or simultaneous submissions.
+                form.add_error(
+                    None,
+                    "The species could not be published. "
+                    "Please check whether an article already exists.",
+                )
+
+            else:
+
+                # New species contributions remain unreviewed.
+                messages.success(
+                    request,
+                    "Species article published successfully. "
+                    "The initial contribution is awaiting review.",
+                )
+
+                # Redirect to the newly created species article.
+                return redirect(
+                    "encyclopedia:species",
+                    slug=species.slug,
+                )
+
+    else:
+
+        # Display an empty species publication form.
+        form = SpeciesSubmissionForm()
+
+    return render(
+        request,
+        "encyclopedia/species_form.html",
+        {
+            "form": form,
+        },
     )
 
 
@@ -233,9 +364,14 @@ def register(request):
 @require_http_methods(["GET", "POST"])
 def add_contribution(request, slug):
     """
-    Publish a scientific contribution with mandatory references.
+    Allow registered contributors to publish scientific facts
+    under any existing species article.
     """
 
+    if not request.user.is_active:
+        raise PermissionDenied
+
+    # Retrieve the requested species.
     species = get_object_or_404(
         Species,
         slug=slug,
@@ -243,14 +379,15 @@ def add_contribution(request, slug):
 
     if request.method == "POST":
 
+        # Validate the submitted information and references.
         form = ContributionForm(request.POST)
 
         if form.is_valid():
 
             try:
 
-                # The author comes from the authenticated session,
-                # not from a value provided by the browser.
+                # Determine authorship from the authenticated
+                # account rather than submitted form values.
                 publish_contribution(
                     user=request.user,
                     species=species,
@@ -259,11 +396,18 @@ def add_contribution(request, slug):
 
             except ValidationError as error:
 
-                # Display validation errors without exposing
-                # database internals or a traceback.
                 form.add_error(
                     None,
                     error.messages,
+                )
+
+            except IntegrityError:
+
+                # Avoid exposing internal database errors.
+                form.add_error(
+                    None,
+                    "The contribution could not be published. "
+                    "Please try again.",
                 )
 
             else:
@@ -273,8 +417,8 @@ def add_contribution(request, slug):
                     "Contribution published. Awaiting review.",
                 )
 
-                # Redirect after POST to prevent accidental
-                # resubmission when the page is refreshed.
+                # Redirect after publication to prevent accidental
+                # resubmission when the browser refreshes.
                 return redirect(
                     "encyclopedia:species",
                     slug=species.slug,
@@ -299,38 +443,81 @@ def add_contribution(request, slug):
 @require_http_methods(["GET", "POST"])
 def edit_contribution(request, pk):
     """
-    Create a new revision of an existing contribution.
+    Create a new revision of an existing scientific contribution.
+
+    Previous revisions and scientific reviews are preserved.
+    Editing a verified fact does not transfer verification
+    to the new revision.
     """
 
+    if not request.user.is_active:
+        raise PermissionDenied
+
+    # Retrieve the contribution and its associated species.
     contribution = get_object_or_404(
-
-        Contribution.objects.select_related("species"),
-
+        Contribution.objects.select_related(
+            "species",
+            "author",
+        ),
         pk=pk,
     )
 
-    # Prevent insecure direct object reference (IDOR) attacks.
-    # Changing the ID in the URL must not grant editing access.
-    if not can_edit(request.user, contribution):
-
+    # Enforce editing permissions on the server.
+    if not can_edit(
+        request.user,
+        contribution,
+    ):
         raise PermissionDenied
 
-    # Retrieve the current revision without modifying it.
-    current = contribution.revisions.latest("number")
+    # Retrieve the latest revision without modifying it.
+    current = (
+        contribution.revisions
+        .select_related("author", "review")
+        .order_by("-number")
+        .first()
+    )
+
+    # Handle incomplete contribution records safely.
+    if current is None:
+
+        messages.error(
+            request,
+            "This contribution is unavailable.",
+        )
+
+        return redirect(
+            "encyclopedia:species",
+            slug=contribution.species.slug,
+        )
+
+    # Prevent unauthorised access to rejected content
+    # through the editing interface.
+    if (
+        current.status == ReviewDecision.REJECTED
+        and not _can_view_rejected_content(
+            request.user,
+            contribution,
+        )
+    ):
+        raise PermissionDenied
 
     if request.method == "POST":
 
+        # Validate the proposed scientific revision.
         form = EditContributionForm(request.POST)
 
         if form.is_valid():
 
             try:
 
+                # The service checks editing permissions,
+                # revision numbering and reference validity.
                 revise_contribution(
                     user=request.user,
                     contribution=contribution,
 
-                    # Detect an outdated editing form.
+                    # Prevent outdated forms from overwriting
+                    # more recent scientific contributions.
                     expected_number=form.cleaned_data[
                         "expected_number"
                     ],
@@ -343,6 +530,15 @@ def edit_contribution(request, pk):
                 form.add_error(
                     None,
                     error.messages,
+                )
+
+            except IntegrityError:
+
+                # Handle possible conflicting database operations.
+                form.add_error(
+                    None,
+                    "The revision could not be published. "
+                    "Reload the page and try again.",
                 )
 
             else:
@@ -359,7 +555,7 @@ def edit_contribution(request, pk):
 
     else:
 
-        # Initialise the form using the currently stored revision.
+        # Populate the editing form with the current revision.
         form = EditContributionForm(
             initial={
                 "category": current.category,
@@ -372,6 +568,7 @@ def edit_contribution(request, pk):
                     current.extra_sources
                 ),
 
+                # Track the version being edited.
                 "expected_number": current.number,
             }
         )
@@ -391,40 +588,69 @@ def edit_contribution(request, pk):
 @require_http_methods(["GET", "POST"])
 def review_revision(request, pk):
     """
-    Allow an authorised reviewer to assess a contribution.
+    Allow an authorised reviewer to assess a scientific revision.
+
+    Reviewers cannot assess their own scientific contributions
+    or revisions they personally authored.
     """
 
-    revision = get_object_or_404(
+    if not request.user.is_active:
+        raise PermissionDenied
 
+    # Retrieve the revision and associated scientific records.
+    revision = get_object_or_404(
         Revision.objects.select_related(
+            "author",
             "contribution",
             "contribution__species",
             "contribution__author",
             "review",
         ),
-
         pk=pk,
     )
 
-    # An ordinary account cannot access the review interface.
-    # Reviewers are also prohibited from reviewing their own facts.
-    if not can_review_contribution(
+    # Enforce reviewer permissions and independence.
+    if not _can_review_revision(
         request.user,
-        revision.contribution,
+        revision,
+    ):
+        raise PermissionDenied
+
+    # Determine the latest revision of the contribution.
+    current = (
+        revision.contribution.revisions
+        .order_by("-number")
+        .first()
+    )
+
+    # Prevent reviewing outdated or previously reviewed revisions.
+    if (
+        current is None
+        or current.pk != revision.pk
+        or revision.status != "unreviewed"
     ):
 
-        raise PermissionDenied
+        messages.info(
+            request,
+            "This revision is no longer available for review.",
+        )
+
+        return redirect(
+            "encyclopedia:history",
+            pk=revision.contribution_id,
+        )
 
     if request.method == "POST":
 
+        # Validate the scientific review decision and justification.
         form = ReviewForm(request.POST)
 
         if form.is_valid():
 
             try:
 
-                # The service performs the final permission,
-                # revision and duplicate-review checks.
+                # The service repeats permission and revision
+                # checks within a database transaction.
                 review_contribution(
                     user=request.user,
                     revision=revision,
@@ -437,6 +663,15 @@ def review_revision(request, pk):
                 form.add_error(
                     None,
                     error.messages,
+                )
+
+            except IntegrityError:
+
+                # Handle a possible simultaneous review submission.
+                form.add_error(
+                    None,
+                    "The review could not be recorded. "
+                    "Please reload the page.",
                 )
 
             else:
@@ -453,24 +688,6 @@ def review_revision(request, pk):
 
     else:
 
-        current = revision.contribution.revisions.latest("number")
-
-        # Do not display a review form for outdated or reviewed facts.
-        if (
-            current.pk != revision.pk
-            or revision.status != "unreviewed"
-        ):
-
-            messages.info(
-                request,
-                "This revision is no longer available for review.",
-            )
-
-            return redirect(
-                "encyclopedia:history",
-                pk=revision.contribution_id,
-            )
-
         form = ReviewForm()
 
     return render(
@@ -486,47 +703,46 @@ def review_revision(request, pk):
 @require_safe
 def history(request, pk):
     """
-    Display the historical versions of a contribution.
+    Display the historical revisions of a scientific contribution.
 
-    Rejected content is concealed from ordinary public visitors.
-    The author and authorised reviewers retain access.
+    Rejected content remains restricted to the original
+    contributor and authorised reviewers.
     """
 
+    # Retrieve the permanent contribution record.
     contribution = get_object_or_404(
-
         Contribution.objects.select_related(
             "species",
             "author",
         ),
-
         pk=pk,
     )
 
-    # Determine whether the requesting user owns the contribution.
-    author_access = can_edit(
+    # Determine editing permissions independently of
+    # rejected-content visibility.
+    editing_allowed = can_edit(
         request.user,
         contribution,
     )
 
-    # Restrict visibility of rejected content.
-    show_rejected_content = (
-
-        author_access
-
-        or can_review_contribution(
-            request.user,
-            contribution,
-        )
+    # Determine whether rejected scientific content may be shown.
+    show_rejected_content = _can_view_rejected_content(
+        request.user,
+        contribution,
     )
 
-    # Paginate the revision history to limit response size.
-    page = Paginator(
+    # Retrieve historical revisions and their individual authors.
+    revisions = contribution_history(
+        contribution
+    ).select_related(
+        "author",
+        "contribution__author",
+    )
 
-        contribution_history(contribution),
+    # Prevent excessively large revision history responses.
+    paginator = Paginator(revisions, 25)
 
-        25,
-
-    ).get_page(
+    page = paginator.get_page(
         request.GET.get("page")
     )
 
@@ -537,7 +753,7 @@ def history(request, pk):
             "contribution": contribution,
             "revisions": page,
             "page": page,
-            "can_edit": author_access,
+            "can_edit": editing_allowed,
             "show_rejected_content": show_rejected_content,
         },
     )

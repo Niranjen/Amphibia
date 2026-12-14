@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Create species article — Amphibia
+{% endblock %}
+
+{% block content %}
+
+<div class="form-panel">
+
+    <a href="{% url 'encyclopedia:home' %}">
+        &larr; Encyclopedia
+    </a>
+
+    <h1>Create a species article</h1>
+
+    <p>
+        Document a frog species that does not already
+        have an article on Amphibia.
+    </p>
+
+    <section class="information-panel">
+
+        <h2>Publication guidelines</h2>
+
+        <ul>
+            <li>Check whether the species already exists.</li>
+            <li>Provide accurate scientific classification.</li>
+            <li>Include at least one supporting reference.</li>
+            <li>Write information in your own words.</li>
+            <li>Avoid disclosing sensitive wildlife locations.</li>
+        </ul>
+
+        <span class="status unreviewed">
+            Not reviewed
+        </span>
+
+        <p>
+            New articles are published after successful validation.
+            An authorised reviewer may subsequently verify the
+            submitted scientific information.
+        </p>
+
+    </section>
+
+    <!-- Submit the species information to the server. -->
+    <form method="post">
+
+        <!-- Protect against cross-site request forgery. -->
+        {% csrf_token %}
+
+        <!-- Render species fields, references and validation errors. -->
+        {{ form.as_p }}
+
+        <button type="submit">
+            Publish species
+        </button>
+
+        <a href="{% url 'encyclopedia:home' %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
