@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Amphibia — The Open Frog Encyclopedia
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <p class="eyebrow">OPEN SCIENTIFIC KNOWLEDGE</p>
+
+    <h1>Discover the world of frogs.</h1>
+
+    <p>
+        Explore frog species and discover evidence-supported
+        information from a collaborative scientific community.
+    </p>
+
+    <!-- Searching is read-only, so use the GET method. -->
+    <form method="get" class="search-form">
+
+        <label for="species-search">
+            Search the encyclopedia
+        </label>
+
+        <div class="search-row">
+
+            <input id="species-search"
+                   type="search"
+                   name="q"
+                   value="{{ query }}"
+                   maxlength="200"
+                   placeholder="Species, scientific name or family">
+
+            <button type="submit">Search</button>
+
+        </div>
+
+    </form>
+
+    <p class="muted">
+        {{ species_count }} documented species
+    </p>
+
+</section>
+
+<!-- Explain the meaning of Amphibia's verification system. -->
+<section class="information-panel">
+
+    <h2>Knowledge supported by evidence</h2>
+
+    <p>
+        Every published scientific contribution
+        must include at least one supporting reference.
+    </p>
+
+    <span class="status unreviewed">Not reviewed</span>
+
+    <p>
+        References are provided, but the contribution
+        has not been independently checked.
+    </p>
+
+    <span class="status verified">✓ Verified</span>
+
+    <p>
+        An authorised reviewer has assessed the supporting evidence.
+    </p>
+
+</section>
+
+<section>
+
+    <h2>
+        {% if query %}
+            Search results for "{{ query }}"
+        {% else %}
+            Explore species
+        {% endif %}
+    </h2>
+
+    <!-- Render only species on the current results page. -->
+    <div class="species-grid">
+
+        {% for species in page %}
+
+            <article class="species-card">
+
+                <p class="eyebrow">{{ species.family }}</p>
+
+                <h3>
+                    <a href="{% url 'encyclopedia:species' species.slug %}">
+                        {{ species.common_name }}
+                    </a>
+                </h3>
+
+                <p class="scientific-name">
+                    {{ species.scientific_name }}
+                </p>
+
+                <p class="muted">
+                    Genus: {{ species.genus }}
+                </p>
+
+            </article>
+
+        {% empty %}
+
+            <p>No matching species were found.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Preserve the search query when changing pages. -->
+    {% if page.has_other_pages %}
+
+        <nav class="pagination" aria-label="Search results pages">
+
+            {% if page.has_previous %}
+
+                <a href="?q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">
+                    Previous
+                </a>
+
+            {% endif %}
+
+            <span>
+                Page {{ page.number }}
+                of {{ page.paginator.num_pages }}
+            </span>
+
+            {% if page.has_next %}
+
+                <a href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">
+                    Next
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

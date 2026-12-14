@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Revision history — Amphibia
+{% endblock %}
+
+{% block content %}
+
+<h1>Revision history</h1>
+
+<p>Species: {{ contribution.species }}</p>
+
+<p>Original contributor: {{ contribution.author.username }}</p>
+
+<a href="{% url 'encyclopedia:species' contribution.species.slug %}">
+    Return to species article
+</a>
+
+{% if can_edit %}
+
+    <p>
+
+        <a href="{% url 'encyclopedia:edit' contribution.pk %}">
+            Create new revision
+        </a>
+
+    </p>
+
+{% endif %}
+
+<!-- Display the immutable application-level revision history. -->
+{% for revision in revisions %}
+
+    <article class="fact">
+
+        <h2>Revision {{ revision.number }}</h2>
+
+        <p class="muted">
+
+            {{ revision.created_at|date:"j M Y, H:i" }} UTC
+
+        </p>
+
+        <!--
+            Conceal rejected content from ordinary visitors.
+            Preserve the existence of the historical record.
+        -->
+        {% if revision.status == "rejected" and not show_rejected_content %}
+
+            <span class="status rejected">Rejected</span>
+
+            <p>
+                The contents of this rejected revision
+                are not publicly displayed.
+            </p>
+
+        {% else %}
+
+            {% include "encyclopedia/components/fact.html" %}
+
+        {% endif %}
+
+    </article>
+
+{% endfor %}
+
+<!-- Allow visitors to navigate long contribution histories. -->
+{% if page.has_other_pages %}
+
+    <nav class="pagination" aria-label="Revision history pages">
+
+        {% if page.has_previous %}
+
+            <a href="?page={{ page.previous_page_number }}">
+                Previous
+            </a>
+
+        {% endif %}
+
+        <span>
+            Page {{ page.number }}
+            of {{ page.paginator.num_pages }}
+        </span>
+
+        {% if page.has_next %}
+
+            <a href="?page={{ page.next_page_number }}">
+                Next
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+{% endif %}
+
+{% endblock %}

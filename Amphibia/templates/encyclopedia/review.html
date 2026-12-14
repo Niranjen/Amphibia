@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Scientific review — Amphibia
+{% endblock %}
+
+{% block content %}
+
+<div class="form-panel">
+
+    <h1>Scientific contribution review</h1>
+
+    <p>
+        Species: {{ revision.contribution.species }}
+    </p>
+
+    <!-- Display the exact revision being reviewed. -->
+    <article class="fact">
+
+        {% include "encyclopedia/components/fact.html" %}
+
+    </article>
+
+    <section class="information-panel">
+
+        <h2>Review requirements</h2>
+
+        <ul>
+
+            <li>Check whether the source is credible.</li>
+
+            <li>Check whether the source supports the claim.</li>
+
+            <li>Consider whether the information is outdated.</li>
+
+            <li>Explain the reasoning behind the decision.</li>
+
+        </ul>
+
+        <p>
+            Your username, decision and review notes may be
+            displayed publicly.
+        </p>
+
+    </section>
+
+    <!-- Reviewer permissions are enforced by the server. -->
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Submit review</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ species.common_name }} — Amphibia
+{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'encyclopedia:home' %}">
+    &larr; Encyclopedia
+</a>
+
+<header class="article-header">
+
+    <p class="eyebrow">SPECIES ARTICLE</p>
+
+    <h1>{{ species.common_name }}</h1>
+
+    <p class="scientific-name large">
+        {{ species.scientific_name }}
+    </p>
+
+</header>
+
+<div class="article-layout">
+
+    <section class="article-content">
+
+        <h2>Scientific contributions</h2>
+
+        <p class="muted">
+            Each factual contribution has an independent
+            verification status.
+        </p>
+
+        {% if user.is_authenticated %}
+
+            <a class="button"
+               href="{% url 'encyclopedia:contribute' species.slug %}">
+
+                Add contribution
+
+            </a>
+
+        {% else %}
+
+            <p>
+                <a href="{% url 'login' %}">Log in</a>
+                to contribute scientific knowledge.
+            </p>
+
+        {% endif %}
+
+        <!-- Group scientific contributions by category. -->
+        {% regroup facts by revision.get_category_display as categories %}
+
+        {% for category in categories %}
+
+            <section class="article-section">
+
+                <h2>{{ category.grouper }}</h2>
+
+                {% for fact in category.list %}
+
+                    <article class="fact">
+
+                        <!-- Reuse the common fact display component. -->
+                        {% include "encyclopedia/components/fact.html" with revision=fact.revision only %}
+
+                        <div class="action-links">
+
+                            <a href="{% url 'encyclopedia:history' fact.revision.contribution.pk %}">
+                                Revision history
+                            </a>
+
+                            <!-- Button visibility is not access control. -->
+                            {% if fact.can_edit %}
+
+                                <a href="{% url 'encyclopedia:edit' fact.revision.contribution.pk %}">
+                                    Edit contribution
+                                </a>
+
+                            {% endif %}
+
+                            {% if fact.can_review %}
+
+                                <a href="{% url 'encyclopedia:review' fact.revision.pk %}">
+                                    Review contribution
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+
+        {% empty %}
+
+            <p class="empty-state">
+                No scientific contributions have been
+                published for this species yet.
+            </p>
+
+        {% endfor %}
+
+        <!-- Paginate contributions to prevent oversized pages. -->
+        {% if page.has_other_pages %}
+
+            <nav class="pagination" aria-label="Contribution pages">
+
+                {% if page.has_previous %}
+
+                    <a href="?page={{ page.previous_page_number }}">
+                        Previous
+                    </a>
+
+                {% endif %}
+
+                <span>
+                    Page {{ page.number }}
+                    of {{ page.paginator.num_pages }}
+                </span>
+
+                {% if page.has_next %}
+
+                    <a href="?page={{ page.next_page_number }}">
+                        Next
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+        <!-- Authors can find their recent rejected contributions. -->
+        {% if own_contributions %}
+
+            <section>
+
+                <h2>Your recent contributions</h2>
+
+                {% for contribution in own_contributions %}
+
+                    <p>
+
+                        Contribution #{{ contribution.pk }}
+
+                        <a href="{% url 'encyclopedia:history' contribution.pk %}">
+                            History
+                        </a>
+
+                        ·
+
+                        <a href="{% url 'encyclopedia:edit' contribution.pk %}">
+                            Edit
+                        </a>
+
+                    </p>
+
+                {% endfor %}
+
+            </section>
+
+        {% endif %}
+
+    </section>
+
+    <!--
+        Taxonomic information is managed by administrators.
+        Amphibia currently documents frogs, belonging to Anura.
+    -->
+    <aside class="taxonomy-panel">
+
+        <h2>Scientific classification</h2>
+
+        <dl>
+
+            <dt>Kingdom</dt>
+            <dd>Animalia</dd>
+
+            <dt>Phylum</dt>
+            <dd>Chordata</dd>
+
+            <dt>Class</dt>
+            <dd>Amphibia</dd>
+
+            <dt>Order</dt>
+            <dd>Anura</dd>
+
+            <dt>Family</dt>
+            <dd>{{ species.family }}</dd>
+
+            <dt>Genus</dt>
+            <dd>{{ species.genus }}</dd>
+
+            <dt>Scientific name</dt>
+            <dd class="scientific-name">
+                {{ species.scientific_name }}
+            </dd>
+
+        </dl>
+
+    </aside>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- Define the document character encoding. -->
+    <meta charset="UTF-8">
+
+    <!-- Support mobile and desktop screen sizes. -->
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <meta name="description"
+          content="Amphibia, the open frog encyclopedia.">
+
+    <!-- Allow individual pages to define their own title. -->
+    <title>{% block title %}Amphibia{% endblock %}</title>
+
+    <!-- Load the local stylesheet without external dependencies. -->
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+
+<!-- Allow keyboard users to bypass navigation. -->
+<a class="skip-link" href="#main-content">
+    Skip to main content
+</a>
+
+<header class="site-header">
+
+    <div class="navigation">
+
+        <a class="brand"
+           href="{% url 'encyclopedia:home' %}">
+            Amphibia
+        </a>
+
+        <nav aria-label="Main navigation">
+
+            <a href="{% url 'encyclopedia:home' %}">
+                Encyclopedia
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <!-- Django automatically escapes the username. -->
+                <span class="muted">{{ user.username }}</span>
+
+                <!-- Logout changes session state and requires POST. -->
+                <form method="post"
+                      action="{% url 'logout' %}"
+                      class="inline-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="navigation-button">
+                        Log out
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">Log in</a>
+
+                <a href="{% url 'encyclopedia:register' %}">
+                    Create account
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </div>
+
+</header>
+
+<main id="main-content" class="container">
+
+    <!-- Display server-generated operation messages. -->
+    {% for message in messages %}
+
+        <div class="message" role="status">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <!-- Individual pages insert their content here. -->
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+<footer class="site-footer">
+
+    <strong>Amphibia</strong>
+
+    <p>An open, community-driven frog encyclopedia.</p>
+
+    <p>
+        Website verification does not constitute
+        formal scientific peer review.
+    </p>
+
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ heading }} — Amphibia
+{% endblock %}
+
+{% block content %}
+
+<div class="form-panel">
+
+    <h1>{{ heading }}</h1>
+
+    <p class="scientific-name">
+        {{ species.scientific_name }}
+    </p>
+
+    <section class="information-panel">
+
+        <h2>Contribution guidelines</h2>
+
+        <ul>
+
+            <li>Provide factual, evidence-supported information.</li>
+
+            <li>Include at least one reliable reference.</li>
+
+            <li>Write information in your own words.</li>
+
+            <li>Do not publish private personal information.</li>
+
+            <li>Do not disclose sensitive wildlife locations.</li>
+
+        </ul>
+
+        <p>
+            Every new or modified contribution is initially
+            marked as Not reviewed.
+        </p>
+
+    </section>
+
+    <!-- Publication modifies the database, so POST is required. -->
+    <form method="post">
+
+        <!-- Protect against forged cross-site submissions. -->
+        {% csrf_token %}
+
+        <!-- Django renders fields and validation errors safely. -->
+        {{ form.as_p }}
+
+        <button type="submit">
+            Publish contribution
+        </button>
+
+        <a href="{% url 'encyclopedia:species' species.slug %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

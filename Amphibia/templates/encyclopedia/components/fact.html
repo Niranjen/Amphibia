@@ -1,0 +1,108 @@
+<!-- Display the review status of this specific revision. -->
+
+{% if revision.status == "verified" %}
+
+    <span class="status verified">
+        ✓ Verified
+    </span>
+
+{% elif revision.status == "disputed" %}
+
+    <span class="status disputed">
+        Disputed
+    </span>
+
+{% elif revision.status == "rejected" %}
+
+    <span class="status rejected">
+        Rejected
+    </span>
+
+{% else %}
+
+    <span class="status unreviewed">
+        Not reviewed
+    </span>
+
+{% endif %}
+
+<!-- Convert line breaks to paragraphs while retaining auto-escaping. -->
+<div class="fact-text">
+    {{ revision.text|linebreaks }}
+</div>
+
+<div class="references">
+
+    <h3>References</h3>
+
+    <p class="muted">
+        External references may lead to third-party websites.
+    </p>
+
+    <ol>
+
+        <!--
+            External links use noreferrer and noopener.
+            User-supplied links are also identified as UGC.
+        -->
+        <li>
+
+            <a href="{{ revision.source_url }}"
+               target="_blank"
+               rel="noopener noreferrer nofollow ugc">
+
+                {{ revision.source_title }}
+
+            </a>
+
+        </li>
+
+        {% for source in revision.extra_sources %}
+
+            <li>
+
+                <a href="{{ source }}"
+                   target="_blank"
+                   rel="noopener noreferrer nofollow ugc">
+
+                    {{ source }}
+
+                </a>
+
+            </li>
+
+        {% endfor %}
+
+    </ol>
+
+</div>
+
+<!-- Display attribution without exposing private account details. -->
+<p class="muted">
+
+    Contributed by {{ revision.contribution.author.username }}
+
+    · Revision {{ revision.number }}
+
+    · {{ revision.created_at|date:"j M Y" }}
+
+</p>
+
+<!-- A review exists only after an authorised reviewer submits one. -->
+{% if revision.review %}
+
+    <div class="review-details">
+
+        <strong>Reviewer:</strong>
+
+        {{ revision.review.reviewer.username }}
+
+        <p>{{ revision.review.notes|linebreaksbr }}</p>
+
+        <small>
+            {{ revision.review.reviewed_at|date:"j M Y" }}
+        </small>
+
+    </div>
+
+{% endif %}

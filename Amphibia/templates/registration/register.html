@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Create account — Amphibia
+{% endblock %}
+
+{% block content %}
+
+<div class="form-panel">
+
+    <h1>Join Amphibia</h1>
+
+    <p>
+        Create an account to contribute to the
+        open frog encyclopedia.
+    </p>
+
+    <p>
+        Your username will be publicly associated
+        with your scientific contributions.
+    </p>
+
+    <!-- All new accounts receive ordinary contributor privileges. -->
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Create account
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
