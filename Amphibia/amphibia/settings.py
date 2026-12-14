@@ -80,35 +80,35 @@ INSTALLED_APPS = [
 ]
 
 
-# Configure request processing and security middleware.
+# Configure request processing and application security.
 MIDDLEWARE = [
-
-    # Apply Django's standard security protections.
+    # Enforce HTTPS and Django's standard security protections.
     "django.middleware.security.SecurityMiddleware",
 
-    # Manage user sessions.
+    # Apply additional browser security headers.
+    "encyclopedia.middleware.BrowserSecurityMiddleware",
+
+    # Manage authenticated user sessions.
     "django.contrib.sessions.middleware.SessionMiddleware",
 
     # Handle standard HTTP request and response behaviour.
     "django.middleware.common.CommonMiddleware",
 
-    # Protect against cross-site request forgery.
+    # Protect against cross-site request forgery attacks.
     "django.middleware.csrf.CsrfViewMiddleware",
 
     # Associate incoming requests with authenticated users.
     "django.contrib.auth.middleware.AuthenticationMiddleware",
 
-    # Support temporary user-facing notifications.
+    # Display temporary success, warning and error messages.
     "django.contrib.messages.middleware.MessageMiddleware",
 
-    # Protect against clickjacking attacks.
+    # Prevent external websites from embedding Amphibia in frames.
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 
-    # Limit repeated authentication and contribution requests.
+    # Limit repeated authentication, registration,
+    # contribution and scientific review requests.
     "encyclopedia.middleware.RateLimitMiddleware",
-
-    # Apply additional browser security headers.
-    "encyclopedia.middleware.BrowserSecurityMiddleware",
 ]
 
 
