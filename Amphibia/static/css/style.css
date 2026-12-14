@@ -1,0 +1,591 @@
+/* 
+   Amphibia — Global colour system
+    */
+
+:root {
+    --background: #f7f8f4;
+    --surface: #ffffff;
+    --text: #202920;
+    --muted: #566456;
+    --primary: #24563c;
+    --primary-dark: #163c29;
+    --border: #dce3d9;
+
+    --verified-background: #e7f4e8;
+    --verified-text: #205d32;
+
+    --unreviewed-background: #edf0ee;
+    --unreviewed-text: #4b5952;
+
+    --warning-background: #fff3d5;
+    --warning-text: #775000;
+
+    --danger-background: #fce8e8;
+    --danger-text: #962727;
+}
+
+
+/* 
+   Base document styles
+    */
+
+/* Include padding and borders in element dimensions. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+
+    /* Prevent long URLs from breaking page layouts. */
+    overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+    color: var(--primary-dark);
+    line-height: 1.3;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: normal;
+}
+
+h2 {
+    font-family: Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: normal;
+}
+
+h3 {
+    font-size: 1.1rem;
+}
+
+a {
+    color: var(--primary);
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--primary-dark);
+}
+
+/* Provide visible keyboard-navigation indicators. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid #388758;
+    outline-offset: 4px;
+}
+
+
+/* 
+   Navigation
+    */
+
+.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.navigation {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 18px 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.brand {
+    font-family: Georgia, serif;
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.navigation nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+.navigation nav a {
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+.inline-form {
+    display: inline;
+}
+
+
+/* 
+   Main page layout
+    */
+
+.container {
+    max-width: 1200px;
+    min-height: 75vh;
+    margin: 0 auto;
+    padding: 40px 30px;
+}
+
+.hero {
+    max-width: 800px;
+    padding: 35px 0;
+}
+
+.hero h1 {
+    margin: 10px 0 20px;
+}
+
+.hero > p {
+    max-width: 680px;
+}
+
+.eyebrow {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.scientific-name {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--muted);
+}
+
+.scientific-name.large {
+    font-size: 1.4rem;
+}
+
+
+/* 
+   Search interface
+    */
+
+.search-form {
+    margin: 35px 0 15px;
+}
+
+.search-row {
+    display: flex;
+    gap: 10px;
+}
+
+.search-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* 
+   Form elements
+    */
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+.button {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    padding: 10px 20px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover,
+.button:hover {
+    background: var(--primary-dark);
+    color: white;
+}
+
+.navigation-button {
+    background: transparent;
+    border: 0;
+    color: var(--primary);
+    padding: 0;
+}
+
+.navigation-button:hover {
+    background: transparent;
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input:not([type="hidden"]),
+textarea,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #a8b5a7;
+    border-radius: 5px;
+    background: white;
+    color: var(--text);
+}
+
+textarea {
+    resize: vertical;
+}
+
+.helptext {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 7px;
+}
+
+.form-panel {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.form-panel form p {
+    margin-bottom: 24px;
+}
+
+.form-panel form > a {
+    margin-left: 14px;
+}
+
+/* Make validation errors visible and distinguishable. */
+.errorlist {
+    color: var(--danger-text);
+    background: var(--danger-background);
+    padding: 12px 30px;
+    border-radius: 4px;
+}
+
+
+/* 
+   Species directory
+    */
+
+.species-grid {
+    display: grid;
+
+    /* Automatically adjust columns to the available width. */
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(230px, 1fr)
+    );
+
+    gap: 20px;
+}
+
+.species-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 25px;
+}
+
+.species-card:hover {
+    border-color: var(--primary);
+}
+
+.species-card h3 {
+    margin-bottom: 5px;
+}
+
+.species-card h3 a {
+    font-size: 1.15rem;
+    text-decoration: none;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+
+/* 
+   Scientific species articles
+    */
+
+.article-header {
+    margin: 25px 0 35px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.article-header h1 {
+    margin: 10px 0;
+}
+
+.article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: 35px;
+}
+
+.article-section {
+    margin-top: 40px;
+}
+
+.article-section > h2 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.taxonomy-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 20px;
+}
+
+.taxonomy-panel h2 {
+    font-size: 1.25rem;
+}
+
+.taxonomy-panel dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 12px;
+}
+
+.taxonomy-panel dd {
+    font-weight: bold;
+    margin-left: 0;
+}
+
+
+/* 
+   Contributions and references
+    */
+
+.fact {
+    background: var(--surface);
+    padding: 24px;
+    margin: 20px 0;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+.fact-text {
+    font-size: 1.05rem;
+}
+
+.references {
+    padding: 12px 0;
+    margin-top: 15px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.references h3 {
+    margin: 5px 0;
+}
+
+.references ol {
+    padding-left: 24px;
+}
+
+.review-details {
+    background: var(--background);
+    border-left: 3px solid var(--primary);
+    padding: 15px;
+    font-size: 0.9rem;
+}
+
+.action-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 0.85rem;
+    margin-top: 15px;
+}
+
+
+/* 
+   Verification indicators
+    */
+
+/*
+   Statuses include readable text.
+   Colour is not the sole method of conveying meaning.
+*/
+
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.verified {
+    background: var(--verified-background);
+    color: var(--verified-text);
+}
+
+.unreviewed {
+    background: var(--unreviewed-background);
+    color: var(--unreviewed-text);
+}
+
+.disputed {
+    background: var(--warning-background);
+    color: var(--warning-text);
+}
+
+.rejected {
+    background: var(--danger-background);
+    color: var(--danger-text);
+}
+
+
+/* 
+   Information and notification panels
+    */
+
+.information-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 24px;
+    margin: 20px 0 35px;
+}
+
+.information-panel h2 {
+    margin-top: 0;
+}
+
+.message {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.empty-state {
+    padding: 25px;
+    background: var(--surface);
+    color: var(--muted);
+}
+
+
+/* 
+   Accessibility
+    */
+
+/* Make skip navigation visible only when focused. */
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 15px;
+    background: white;
+    padding: 10px 15px;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+
+/* 
+   Footer
+    */
+
+.site-footer {
+    background: var(--primary-dark);
+    color: #f2f6f1;
+    padding: 35px 30px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.site-footer strong {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+}
+
+.site-footer p {
+    max-width: 650px;
+    margin: 10px auto;
+}
+
+
+/* 
+   Responsive design
+    */
+
+@media (max-width: 768px) {
+
+    .navigation {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px 20px;
+    }
+
+    .navigation nav {
+        gap: 15px;
+    }
+
+    .container {
+        padding: 25px 20px;
+    }
+
+    .article-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* Keep the reading order consistent with document order. */
+
+    .search-row {
+        flex-direction: column;
+    }
+
+    .species-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fact {
+        padding: 18px;
+    }
+}
